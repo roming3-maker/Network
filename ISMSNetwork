@@ -1,0 +1,54 @@
+graph TD
+    subgraph "External Untrusted Zone (Internet/Public)"
+        ISP1
+        ISP2
+        ISP3
+        Public_Users[Public Users]
+    end
+
+    subgraph "Perimeter Boundary (The HIVE MMR)"
+        Firewall_Cluster
+        Edge_Routers
+    end
+
+    subgraph "Internal ISMS Scope (Trust Zone)"
+        subgraph "DMZ (Demilitarized Zone)"
+            Ext_DNS
+            VPN_Gateway
+            Cust_Portal
+        end
+
+        subgraph "Operational Technology (OT) VLAN"
+            BMS
+            CCTV
+            DCIM
+        end
+
+        subgraph "Corporate VLAN"
+            Staff_PC
+            Printers[Printers]
+            Wifi
+        end
+
+        subgraph "SOC/NOC Mgmt VLAN"
+            SIEM
+            NMS
+        end
+    end
+
+    %% Connections
+    ISP1 --- Edge_Routers
+    ISP2 --- Edge_Routers
+    ISP3 --- Edge_Routers
+    Public_Users -.-> Firewall_Cluster
+    Edge_Routers --- Firewall_Cluster
+    Firewall_Cluster --- Ext_DNS
+    Firewall_Cluster --- VPN_Gateway
+    Firewall_Cluster --- Cust_Portal
+    
+    Firewall_Cluster --- SOC/NOC Mgmt VLAN
+    Firewall_Cluster --- Corporate VLAN
+    Firewall_Cluster -- Restricted Access --> OT VLAN
+
+    %% Interfaces
+    linkStyle 0,1,2 stroke:red,stroke-width:2px,fill:none;
